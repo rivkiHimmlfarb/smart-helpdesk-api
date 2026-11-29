@@ -6,10 +6,6 @@ API לניהול קריאות שירות (Helpdesk), בנוי ב-Node.js עם Ja
 
 **עקרון-העל של הפרויקט:** קיים מקור אמת אחד לכל חוזה — הסכמה ב-Zod. הולידציה בזמן ריצה, תיעוד ה-Swagger, הטיפוסים ונתוני הדוגמה — כולם נגזרים ממנה. אין הגדרה משוכפלת.
 
-![Node](https://img.shields.io/badge/Node.js-%E2%89%A5%2020-339933?logo=node.js&logoColor=white)
-![OpenAPI](https://img.shields.io/badge/OpenAPI-3.0.3-6BA539?logo=openapiinitiative&logoColor=white)
-![Zod](https://img.shields.io/badge/Zod-3.x-3E67B1)
-![License](https://img.shields.io/badge/license-UNLICENSED-lightgrey)
 
 ---
 
