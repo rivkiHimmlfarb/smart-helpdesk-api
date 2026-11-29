@@ -1,0 +1,20 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+logs/
+*.log
+npm-debug.log*
+
+coverage/
+dist/
+tmp/
+
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Claude Code — הגדרות מקומיות (אישיות, לא נכנסות ל-git)
+.claude/settings.local.json
