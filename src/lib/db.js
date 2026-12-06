@@ -1,5 +1,7 @@
+import { resolve } from 'node:path';
 import { config } from '../config/index.js';
 import { createMemoryDb } from './memory-db.js';
+import { createSqliteDb } from './sqlite-db.js';
 
 /**
  * נקודת החיבור למסד הנתונים.
@@ -7,6 +9,8 @@ import { createMemoryDb } from './memory-db.js';
  * הדרייבר נבחר לפי config.DB_DRIVER:
  *   • memory — ברירת המחדל. מסד בזיכרון, נמחק בכל הפעלה. מאפשר להריץ את
  *     הפרויקט מהרגע הראשון, לפני שחובר מסד אמיתי. *לא* לשימוש בפרודקשן.
+ *   • sqlite — מסד מבוסס קובץ (node:sqlite המובנה). הנתונים נשמרים בין
+ *     הפעלות, ולכן שינויים שורדים גם ריסטארט של השרת. אין צורך בהתקנה.
  *   • postgres — טרם מומש. חיבור למסד אמיתי.
  *
  * כדי לחבר מסד אמיתי: לממש את הענף המתאים כאן, ולהוסיף את הדרייבר
@@ -20,6 +24,12 @@ function createDbClient() {
   switch (config.DB_DRIVER) {
     case 'memory':
       return createMemoryDb();
+
+    case 'sqlite':
+      return createSqliteDb({
+        // נתיב יחסי מפורש לשורש הפרויקט — לא לתיקיית ההרצה של התהליך.
+        file: config.DB_FILE === ':memory:' ? ':memory:' : resolve(config.DB_FILE),
+      });
 
     case 'postgres':
       throw new Error(
@@ -42,5 +52,11 @@ export function getDbClient() {
 
 /** מאפס את הלקוח. לשימוש בטסטים בלבד. */
 export function resetDbClient() {
+  closeDbClient();
   client = null;
+}
+
+/** סוגר את חיבור ה-DB אם הדרייבר תומך בכך. נקרא בכיבוי מסודר. */
+export function closeDbClient() {
+  client?.close?.();
 }

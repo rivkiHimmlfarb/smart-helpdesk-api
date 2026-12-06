@@ -94,9 +94,16 @@ function handleError(err, req, res, next, shouldExposeDebug) {
   };
 
   // פירוט מוחזר ללקוח רק כשהשגיאה מצפה מהלקוח לתקן משהו:
-  // VALIDATION_FAILED (קלט פסול) ו-NOT_FOUND (הפניה למשאב שאינו קיים).
+  // VALIDATION_FAILED (קלט פסול), NOT_FOUND (הפניה למשאב שאינו קיים)
+  // ו-CONFLICT (איזו התנגשות בדיוק, למשל כפילות כותרת).
   // בשאר השגיאות details הוא מידע פנימי ללוגר ואסור שיחשוף את המבנה הפנימי.
-  const CLIENT_FACING_DETAILS = new Set([ERROR_CODES.VALIDATION_FAILED, ERROR_CODES.NOT_FOUND]);
+  // הערה: VALIDATION_FAILED גם מוחזר משגיאת ValidationError של ה-service
+  // (למשל UPDATE ריק) — שם ה-details הם פרטי ולידציה, לא מידע פנימי.
+  const CLIENT_FACING_DETAILS = new Set([
+    ERROR_CODES.VALIDATION_FAILED,
+    ERROR_CODES.NOT_FOUND,
+    ERROR_CODES.CONFLICT,
+  ]);
   if (appError.details && CLIENT_FACING_DETAILS.has(appError.code)) {
     body.error.details = appError.details;
   }

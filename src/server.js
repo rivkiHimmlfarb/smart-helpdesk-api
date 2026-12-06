@@ -1,5 +1,6 @@
 import { createApp } from './app.js';
 import { config } from './config/index.js';
+import { closeDbClient } from './lib/db.js';
 import { logger } from './lib/logger.js';
 
 /**
@@ -32,6 +33,9 @@ function shutdown(signal) {
       logger.error('Error during shutdown', { message: err.message });
       process.exit(1);
     }
+    // סגירת ה-DB משחררת את הקובץ. חובה לפני יציאה — אחרת קובץ SQLite
+    // עשוי להישאר נעול, והפעלה הבאה תיכשל.
+    closeDbClient();
     logger.info('Server closed');
     process.exit(0);
   });

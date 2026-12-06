@@ -11,10 +11,20 @@ const EnvSchema = z
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
     // אופציונלי עד שיחובר דרייבר אמיתי. כשהוגדר — חייב להיות URL תקין,
     // כדי שטעות הקלדה לא תתגלה רק בזמן ריצה מול מסד הנתונים.
-    DATABASE_URL: z.string().url().optional(),
+    DATABASE_URL: z
+      .string()
+      .url()
+      .optional()
+      // ערך ריק (למשל DATABASE_URL= בקובץ) אינו URL ואינו "לא סופק".
+      // מחרוזת ריקה מתפרשת כאילו לא הוגדר, במקום להפיל את השרת.
+      .transform((value) => value || undefined),
     // בחירת שכבת ה-DB. memory = בזיכרון, נמחק בכל הפעלה (ברירת מחדל).
+    // sqlite = קובץ על הדיסק, הנתונים נשמרים בין הפעלות.
     // enum ולא מחרוזת חופשית — דרייבר שגוי נתפס בעלייה ולא בזמן ריצה.
-    DB_DRIVER: z.enum(['memory', 'postgres']).default('memory'),
+    DB_DRIVER: z.enum(['memory', 'sqlite', 'postgres']).default('memory'),
+    // נתיב קובץ ה-SQLite. רלוונטי רק כש-DB_DRIVER=sqlite.
+    // :memory: = SQLite בזיכרון (לטסטים). ברירת המחדל היא קובץ בתיקיית data/.
+    DB_FILE: z.string().min(1).default('data/helpdesk.db'),
     CORS_ORIGINS: z.string().default(''),
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
     JWT_SECRET: z.string().min(16, 'JWT_SECRET חייב להיות באורך 16 תווים לפחות'),

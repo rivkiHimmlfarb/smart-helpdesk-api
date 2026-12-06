@@ -50,7 +50,7 @@ export function createTicketService({ ticketRepository, categoryRepository = nul
      */
     async create(input) {
       const existing = await ticketRepository.findBySubject(input.subject);
-      if (existing) throw new ConflictError('TICKET_SUBJECT_EXISTS');
+      if (existing) throw new ConflictError('TICKET_SUBJECT_EXISTS', [{ target: 'body', path: 'subject', code: 'TICKET_SUBJECT_EXISTS' }]);
 
       await assertCategoryExists(input.categoryId);
 
@@ -87,7 +87,7 @@ export function createTicketService({ ticketRepository, categoryRepository = nul
     /** @param {string} id */
     async getById(id) {
       const ticket = await ticketRepository.findById(id);
-      if (!ticket) throw new NotFoundError('TICKET_NOT_FOUND');
+      if (!ticket) throw new NotFoundError('TICKET_NOT_FOUND', [{ target: 'resource', path: '', code: 'TICKET_NOT_FOUND' }]);
       return ticket;
     },
 
@@ -104,11 +104,11 @@ export function createTicketService({ ticketRepository, categoryRepository = nul
       }
 
       const existing = await ticketRepository.findById(id);
-      if (!existing) throw new NotFoundError('TICKET_NOT_FOUND');
+      if (!existing) throw new NotFoundError('TICKET_NOT_FOUND', [{ target: 'resource', path: '', code: 'TICKET_NOT_FOUND' }]);
 
       if (changes.subject && changes.subject !== existing.subject) {
         const duplicate = await ticketRepository.findBySubject(changes.subject);
-        if (duplicate && duplicate.id !== id) throw new ConflictError('TICKET_SUBJECT_EXISTS');
+        if (duplicate && duplicate.id !== id) throw new ConflictError('TICKET_SUBJECT_EXISTS', [{ target: 'body', path: 'subject', code: 'TICKET_SUBJECT_EXISTS' }]);
       }
 
       await assertCategoryExists(changes.categoryId);
@@ -119,7 +119,7 @@ export function createTicketService({ ticketRepository, categoryRepository = nul
     /** @param {string} id */
     async remove(id) {
       const existing = await ticketRepository.findById(id);
-      if (!existing) throw new NotFoundError('TICKET_NOT_FOUND');
+      if (!existing) throw new NotFoundError('TICKET_NOT_FOUND', [{ target: 'resource', path: '', code: 'TICKET_NOT_FOUND' }]);
 
       await ticketRepository.deleteById(id);
     },

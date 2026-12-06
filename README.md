@@ -36,7 +36,7 @@ API לניהול קריאות שירות (Helpdesk), בנוי ב-Node.js עם Ja
 | `tickets` | קריאות שירות — כותרת, תוכן, דחיפות, סטטוס, מטפל, קטגוריה |
 | `categories` | קטגוריות לסיווג קריאות |
 
-ברירת המחדל היא **מסד נתונים בזיכרון** — הפרויקט עולה ועובד מיד, בלי תלות חיצונית. הנתונים נמחקים בכל הפעלה. שכבת הגישה לנתונים מופרדת מאחורי repositories, כך שאפשר להחליף למסד אמיתי בלי לגעת בשכבות שמעל.
+ברירת המחדל היא **מסד נתונים מבוסס קובץ SQLite** (`node:sqlite` המובנה של Node — ללא התקנה וללא שרת). הנתונים נשמרים בקובץ `data/helpdesk.db`, ולכן **שינויים שורדים ריסטארט של השרת**. שכבת הגישה לנתונים מופרדת מאחורי repositories, כך שאפשר להחליף למסד אחר בלי לגעת בשכבות שמעל.
 
 ---
 
@@ -77,7 +77,8 @@ npm run dev
 |---|---|---|---|
 | `NODE_ENV` | לא | `development` | `development` \| `test` \| `production` |
 | `PORT` | לא | `3000` | הפורט שהשרת מאזין לו |
-| `DB_DRIVER` | לא | `memory` | `memory` \| `postgres` (טרם מומש) |
+| `DB_DRIVER` | לא | `memory` | `memory` \| `sqlite` \| `postgres` (טרם מומש) |
+| `DB_FILE` | לא | `data/helpdesk.db` | נתיב קובץ ה-SQLite. רלוונטי כש-`DB_DRIVER=sqlite`. נתיב יחסי — לשורש הפרויקט |
 | `DATABASE_URL` | מותנה | — | נדרש לדרייבר אמיתי. חייב להיות URL תקין |
 | `CORS_ORIGINS` | לא | `''` | מקורות מורשים, מופרדים בפסיק. ריק = ללא CORS |
 | `LOG_LEVEL` | לא | `info` | `debug` \| `info` \| `warn` \| `error` |
@@ -376,14 +377,22 @@ smart-helpdesk-api/
 function createDbClient() {
   switch (config.DB_DRIVER) {
     case 'memory':   return createMemoryDb();
+    case 'sqlite':   return createSqliteDb({ file: resolve(config.DB_FILE) });
     case 'postgres': throw new Error('DB_DRIVER=postgres is not implemented yet.');
   }
 }
 ```
 
-הממשק שלקוח ה-DB צריך לספק: `findOne` / `findMany` / `count` / `insert` / `update` / `delete` — ראו [src/lib/memory-db.js](src/lib/memory-db.js) כמיישם הייחוס.
+הממשק שלקוח ה-DB צריך לספק: `findOne` / `findMany` / `count` / `insert` / `update` / `delete` — ראו [src/lib/memory-db.js](src/lib/memory-db.js) ו-[src/lib/sqlite-db.js](src/lib/sqlite-db.js) כמיישמים.
 
-> **שים לב:** `DB_DRIVER=memory` אינו מיועד לפרודקשן — הנתונים נמחקים בכל הפעלה.
+| דרייבר | קיימות | שימוש |
+|---|---|---|
+| `memory` | הנתונים נמחקים בכל הפעלה | ברירת המחדל של הטסטים; לא לפרודקשן |
+| `sqlite` | קובץ על הדיסק — שורד ריסטארט | פיתוח וסביבה עם משתמש יחיד |
+
+- `DB_DRIVER=sqlite` הוא הדרייבר המומלץ לפיתוח המקומי. הקובץ וקבצי ה-WAL שלו מופיעים ב-`.gitignore`.
+- למחיקת כל הנתונים — עצרו את השרת ומחקו את `data/`.
+- ה-`server.js` סוגר את ה-DB בכיבוי מסודר ([src/server.js](src/server.js)), כדי שקובץ SQLite לא יישאר נעול בין הפעלות.
 
 ### נתוני דמה
 

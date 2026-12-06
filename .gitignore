@@ -11,6 +11,12 @@ coverage/
 dist/
 tmp/
 
+# קובצי ה-SQLite המקומיים — נתונים, לא קוד
+data/
+*.db
+*.db-wal
+*.db-shm
+
 .DS_Store
 Thumbs.db
 .idea/

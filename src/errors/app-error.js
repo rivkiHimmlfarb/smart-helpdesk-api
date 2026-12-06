@@ -74,10 +74,18 @@ export class NotFoundError extends AppError {
   }
 }
 
-/** 409 — התנגשות עם מצב קיים (כפילות, גרסה לא מעודכנת) */
+/**
+ * 409 — התנגשות עם מצב קיים (כפילות, גרסה לא מעודכנת).
+ *
+ * מקבל `details` אופציונלי כמו NotFoundError: כשהמהות של ההתנגשות משנה ללקוח
+ * (למשל כפילות כותרת מול התנגשות אחרת), ה-error handler חושף הפנייה מדויקת.
+ *
+ * @param {string} message סיבה פנימית ללוגר
+ * @param {Array<object>} [details] פירוט השדות/המשאב שהתנגשו
+ */
 export class ConflictError extends AppError {
-  constructor(message) {
-    super(ERROR_CODES.CONFLICT, HTTP_STATUS.CONFLICT, message);
+  constructor(message, details = null) {
+    super(ERROR_CODES.CONFLICT, HTTP_STATUS.CONFLICT, message, details);
   }
 }
 

@@ -29,7 +29,7 @@ export function createCategoryService({ categoryRepository }) {
      */
     async create(input) {
       const existing = await categoryRepository.findByName(input.name);
-      if (existing) throw new ConflictError('CATEGORY_NAME_EXISTS');
+      if (existing) throw new ConflictError('CATEGORY_NAME_EXISTS', [{ target: 'body', path: 'name', code: 'CATEGORY_NAME_EXISTS' }]);
 
       const now = new Date();
       const created = await categoryRepository.create({ ...input, createdAt: now, updatedAt: now });
@@ -61,7 +61,7 @@ export function createCategoryService({ categoryRepository }) {
     /** @param {string} id */
     async getById(id) {
       const category = await categoryRepository.findById(id);
-      if (!category) throw new NotFoundError('CATEGORY_NOT_FOUND');
+      if (!category) throw new NotFoundError('CATEGORY_NOT_FOUND', [{ target: 'resource', path: '', code: 'CATEGORY_NOT_FOUND' }]);
       return withDefaults(category);
     },
 
@@ -77,11 +77,11 @@ export function createCategoryService({ categoryRepository }) {
       }
 
       const existing = await categoryRepository.findById(id);
-      if (!existing) throw new NotFoundError('CATEGORY_NOT_FOUND');
+      if (!existing) throw new NotFoundError('CATEGORY_NOT_FOUND', [{ target: 'resource', path: '', code: 'CATEGORY_NOT_FOUND' }]);
 
       if (changes.name && changes.name !== existing.name) {
         const duplicate = await categoryRepository.findByName(changes.name);
-        if (duplicate && duplicate.id !== id) throw new ConflictError('CATEGORY_NAME_EXISTS');
+        if (duplicate && duplicate.id !== id) throw new ConflictError('CATEGORY_NAME_EXISTS', [{ target: 'body', path: 'name', code: 'CATEGORY_NAME_EXISTS' }]);
       }
 
       const updated = await categoryRepository.updateById(id, { ...changes, updatedAt: new Date() });
@@ -91,13 +91,15 @@ export function createCategoryService({ categoryRepository }) {
     /** @param {string} id */
     async remove(id) {
       const existing = await categoryRepository.findById(id);
-      if (!existing) throw new NotFoundError('CATEGORY_NOT_FOUND');
+      if (!existing) throw new NotFoundError('CATEGORY_NOT_FOUND', [{ target: 'resource', path: '', code: 'CATEGORY_NOT_FOUND' }]);
 
       // ה-repository מחזיר את מספר הקריאות שתלויות בקטגוריה.
       // הבדיקה כאן ולא במחיקה עצמה: המחיקה השיורית תתבצע ב-DB, וה-service
       // רק מחליט אם היא מותרת.
       const assignedTickets = await categoryRepository.countTickets(id);
-      if (assignedTickets > 0) throw new ConflictError('CATEGORY_IN_USE');
+      // details חושף ללקוח *למה* המחיקה נדחתה — כדי שה-UI יסביר למשתמש
+      // ולא יראה התנגשות סתומה. countTickets רק הכריע; המספר עצמו לא נחשף.
+      if (assignedTickets > 0) throw new ConflictError('CATEGORY_IN_USE', [{ target: 'resource', path: '', code: 'CATEGORY_IN_USE' }]);
 
       await categoryRepository.deleteById(id);
     },
